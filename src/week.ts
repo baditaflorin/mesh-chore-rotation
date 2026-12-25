@@ -29,3 +29,13 @@ export function stepWeek(from: Week, dir: -1 | 1): Week {
   d.setUTCDate(d.getUTCDate() + dir * 7);
   return weekOf(d);
 }
+
+/**
+ * Weeks in one row, over the end of a year: the weeks of 2026 keep their number (1 to 53) and week 1
+ * of 2027 is 54. Whose turn it is comes from this number. With the week of the year, the order would
+ * start again every January and somebody would get one chore too many.
+ */
+export function runningWeek(w: Week): number {
+  const first = weekDate({ year: 2026, week: 1 });
+  return Math.round((weekDate(w).getTime() - first.getTime()) / (7 * 86400000)) + 1;
+}

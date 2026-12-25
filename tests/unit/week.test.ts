@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isoWeek, stepWeek, weekDate } from "../../src/week";
+import { isoWeek, runningWeek, stepWeek, weekDate } from "../../src/week";
 
 const day = (d: Date) => d.toISOString().slice(0, 10);
 
@@ -25,6 +25,18 @@ describe("the weeks of the calendar", () => {
       expect(stepWeek(next, -1)).toEqual(week);
       week = next;
       monday = weekDate(week).getTime();
+    }
+  });
+
+  it("counts the weeks in one row, so the turns go on after New Year", () => {
+    expect(runningWeek({ year: 2026, week: 1 })).toBe(1);
+    expect(runningWeek({ year: 2026, week: 53 })).toBe(53);
+    expect(runningWeek({ year: 2027, week: 1 })).toBe(54);
+    let week = isoWeek(new Date(2024, 0, 1));
+    for (let i = 0; i < 530; i++) {
+      const next = stepWeek(week, 1);
+      expect(runningWeek(next)).toBe(runningWeek(week) + 1);
+      week = next;
     }
   });
 });

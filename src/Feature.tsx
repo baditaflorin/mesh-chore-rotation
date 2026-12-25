@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { MeshConfig, YRoom } from "@baditaflorin/mesh-common";
-import { isoWeek, stepWeek as weekAfter, weekDate } from "./week";
+import { isoWeek, runningWeek, stepWeek as weekAfter, weekDate } from "./week";
 
 type Props = { room: YRoom | null; config: MeshConfig };
 
@@ -80,7 +80,9 @@ function Body({ room }: { room: YRoom }) {
   const seed = (viewYear * 53 + viewWeek) >>> 0;
   const rng = mulberry32(seed);
   const shuffledChores = shuffle(choresArr, rng);
-  const offset = peopleArr.length > 0 ? viewWeek % peopleArr.length : 0;
+  const turn = runningWeek({ year: viewYear, week: viewWeek });
+  const n = Math.max(peopleArr.length, 1);
+  const offset = ((turn % n) + n) % n;
   const assignments = shuffledChores.map((c, i) => ({
     chore: c,
     person: peopleArr.length > 0 ? peopleArr[(i + offset) % peopleArr.length] : null,
