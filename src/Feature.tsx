@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { MeshConfig, YRoom } from "@baditaflorin/mesh-common";
+import { isoWeek, stepWeek as weekAfter, weekDate } from "./week";
 
 type Props = { room: YRoom | null; config: MeshConfig };
 
@@ -27,22 +28,6 @@ function shuffle<T>(arr: readonly T[], rng: () => number): T[] {
     out[j] = tmp;
   }
   return out;
-}
-
-function isoWeek(date: Date): { year: number; week: number } {
-  const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-  const day = d.getUTCDay() || 7;
-  d.setUTCDate(d.getUTCDate() + 4 - day);
-  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-  const week = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-  return { year: d.getUTCFullYear(), week };
-}
-
-function weekDate(year: number, week: number): Date {
-  const simple = new Date(Date.UTC(year, 0, 1 + (week - 1) * 7));
-  const dow = simple.getUTCDay() || 7;
-  simple.setUTCDate(simple.getUTCDate() - dow + 1);
-  return simple;
 }
 
 export function Feature({ room }: Props) {
@@ -130,9 +115,7 @@ function Body({ room }: { room: YRoom }) {
   };
 
   const stepWeek = (dir: -1 | 1) => {
-    const cur = weekDate(viewYear, viewWeek);
-    cur.setUTCDate(cur.getUTCDate() + dir * 7);
-    const w = isoWeek(cur);
+    const w = weekAfter({ year: viewYear, week: viewWeek }, dir);
     setViewYear(w.year);
     setViewWeek(w.week);
   };
@@ -143,7 +126,7 @@ function Body({ room }: { room: YRoom }) {
   };
 
   const isCurrent = viewYear === todayWeek.year && viewWeek === todayWeek.week;
-  const weekStart = weekDate(viewYear, viewWeek);
+  const weekStart = weekDate({ year: viewYear, week: viewWeek });
   const weekStartStr = weekStart.toISOString().slice(0, 10);
 
   return (
